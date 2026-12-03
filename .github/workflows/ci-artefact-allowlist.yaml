@@ -1,0 +1,38 @@
+name: artefact-allowlist CI
+
+# Path-filtered so this only runs when the artefact-allowlist action changes.
+
+on:
+    pull_request:
+        paths:
+            - "artefact-allowlist/**"
+            - ".github/workflows/ci-artefact-allowlist.yaml"
+    push:
+        branches: [main]
+        paths:
+            - "artefact-allowlist/**"
+            - ".github/workflows/ci-artefact-allowlist.yaml"
+
+concurrency:
+    group: artefact-allowlist-ci-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+defaults:
+    run:
+        working-directory: artefact-allowlist
+
+jobs:
+    test:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@v6
+
+            - name: Shellcheck
+              run: shellcheck check-allowlist.sh tests/test.sh
+
+            - name: Run tests
+              run: bash tests/test.sh
