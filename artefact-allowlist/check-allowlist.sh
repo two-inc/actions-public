@@ -46,6 +46,8 @@ true)
 false)
     [[ -n "$artefact" ]] || bad_input "set artefact or git-archive: true"
     [[ -e "$artefact" ]] || bad_input "artefact not found: $artefact"
+    [[ -d "$artefact" ]] || unzip -Z1 "$artefact" >/dev/null 2>&1 ||
+        bad_input "artefact is not a readable zip: $artefact"
     ;;
 *) bad_input "git-archive must be true or false, got: $git_archive" ;;
 esac
@@ -66,6 +68,10 @@ top_level() { sed -E 's#^([^/]+)/.*#\1/#' | sort -u; }
 
 paths=$(list_paths | sed -E 's#^\./##; /^$/d')
 [[ -n "$paths" ]] || bad_input "artefact is empty"
+# A ".." component or a leading "/" writes outside the install directory when
+# extracted, whatever the top-level entry looks like.
+escaping=$(/usr/bin/grep -E '^/|(^|/)\.\.(/|$)' <<<"$paths" || true)
+[[ -z "$escaping" ]] || bad_input "artefact path escapes its root: ${escaping%%$'\n'*}"
 tops=$(top_level <<<"$paths")
 
 case "$strip" in
@@ -88,8 +94,9 @@ allowed=$(sed -E 's/\r$//; s/(^|[[:space:]])#.*$//; s/^[[:space:]]+//; s/[[:spac
 invalid=$(/usr/bin/grep -E '[][*?]|/.' <<<"$allowed" || true)
 [[ -z "$invalid" ]] || bad_input "allowlist entries must be exact top-level names, not globs or nested paths: ${invalid//$'\n'/, }"
 
-unlisted=$(comm -23 <(echo "$tops") <(echo "$allowed") | sed '/^$/d')
-missing=$(comm -13 <(echo "$tops") <(echo "$allowed") | sed '/^$/d')
+# printf, not echo: echo would take an entry named -n or -e as a flag.
+unlisted=$(comm -23 <(printf '%s\n' "$tops") <(printf '%s\n' "$allowed") | sed '/^$/d')
+missing=$(comm -13 <(printf '%s\n' "$tops") <(printf '%s\n' "$allowed") | sed '/^$/d')
 
 while IFS= read -r entry; do
     [[ -z "$entry" ]] || annotate warning "Listed entry missing from artefact" "$entry is in $allowlist but not in the artefact"

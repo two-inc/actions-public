@@ -69,6 +69,9 @@ README.md
   `my-plugin/`) is stripped when every entry sits under it. An artefact whose
   only real top-level entry is one directory would be stripped too: set
   `strip-prefix: none` for that case.
+- A path with a `..` component or a leading `/` would extract outside the
+  install directory, so it fails as bad input. So does a corrupt zip.
+- A symlink is an entry like any other: it must be listed to pass.
 - Exit codes from `check-allowlist.sh`: 0 matches, 1 unlisted entries, 2 bad
   input such as a missing allowlist.
 
