@@ -1,0 +1,43 @@
+name: Artefact allowlist
+description: Fail when a release artefact holds a top-level entry that the repo's allowlist does not name.
+
+inputs:
+  artefact:
+    description: Path to the built artefact, either a .zip or a directory. Set this or git-archive.
+    required: false
+    default: ""
+  git-archive:
+    description: |
+      Set to "true" to check the output of `git archive HEAD` instead of a built
+      artefact. That is what Composer installs from a tag, and it honours
+      export-ignore. Needs a prior actions/checkout.
+    required: false
+    default: "false"
+  allowlist:
+    description: Path to the allowlist file.
+    required: false
+    default: .release-allowlist
+  strip-prefix:
+    description: |
+      "auto" strips a single wrapping directory when every entry sits under one
+      top-level directory. "none" strips nothing. Any other value is the
+      directory to strip.
+    required: false
+    default: auto
+
+runs:
+  using: composite
+  steps:
+    - name: Check the artefact against the allowlist
+      shell: bash
+      env:
+        ARTEFACT: ${{ inputs.artefact }}
+        GIT_ARCHIVE: ${{ inputs.git-archive }}
+        ALLOWLIST: ${{ inputs.allowlist }}
+        STRIP_PREFIX: ${{ inputs.strip-prefix }}
+      run: >-
+        bash "$GITHUB_ACTION_PATH/check-allowlist.sh"
+        --allowlist "$ALLOWLIST"
+        --artefact "$ARTEFACT"
+        --git-archive "$GIT_ARCHIVE"
+        --strip-prefix "$STRIP_PREFIX"
