@@ -129,7 +129,7 @@ A managed review (any caller that leaves `claude_args` empty) runs at one of two
 | | Standard | Deep |
 |---|---|---|
 | When | Triage picks it, or triage fails | Triage picks it, or the PR has the `deep-review` label |
-| Model | `claude-sonnet-5-5` | `claude-opus-5-5` |
+| Model | `claude-sonnet-5-5` | `claude-opus-5-6` |
 | Turns | 30 | 60 |
 | Approach | One reviewer that reads callers beyond the diff | Three passes in the same run (site reliability, adversarial QA, security), then each finding verified against the code, one round. No subagents: CI ends the job when the main turn ends, so a background reviewer's findings are lost |
 | Findings | At most 5 | At most 10 |
@@ -183,7 +183,7 @@ An `@claude` run checks out the PR's head commit when the PR comes from the same
 | `extra_prompt` | No | | Additional instructions appended to base prompt |
 | `claude_args` | No | | Empty: managed review, where the action picks the model, turns and tools. Set: passed through verbatim, with no depth, skips or footer |
 | `standard_model` | No | `claude-sonnet-5-5` | Model for a standard managed review |
-| `deep_model` | No | `claude-opus-5-5` | Model for a deep managed review |
+| `deep_model` | No | `claude-opus-5-6` | Model for a deep managed review |
 | `deep_review_label` | No | `deep-review` | PR label that forces a managed review to deep, skipping triage |
 | `auto_depth` | No | `true` | Run the Haiku triage call to pick standard or deep |
 | `auto_deep_label` | No | `auto-deep-review` | Informational label added when triage picks deep; empty turns it off |
