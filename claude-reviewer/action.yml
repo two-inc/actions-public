@@ -229,7 +229,7 @@ inputs:
   deep_model:
     description: 'Model for a deep managed review'
     required: false
-    default: 'claude-opus-5-5'
+    default: 'claude-opus-5-6'
   deep_review_label:
     description: 'PR label that forces a managed review to deep mode, skipping triage'
     required: false
